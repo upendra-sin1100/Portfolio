@@ -96,19 +96,28 @@ const COURSEWORK = ['Programming in Python', 'Data Structures & Algorithms', 'Ma
 
 const PROJECTS = [
   {
+    title: 'AI IDE', period: 'September 2026', stack: ['React', 'Vite', 'Python', 'FastAPI'],
+    description: 'A browser-based coding workspace that brings your editor, files, terminal, and AI assistant together. Work with Gemini or Groq, ask questions with active-file context, and stream responses without leaving your code.',
+    category: 'AI · Developer tools',
+    highlights: ['Context-aware AI chat', 'Explain, refactor & test prompts', 'File editing & integrated terminal'],
+    demo: 'https://ai-ide-upendra.vercel.app/',
+    github: 'https://github.com/upendra-sin1100/Ai-IDE',
+    wide: true, accent: '#00F0FF',
+  },
+  {
     title: 'UpFeed — News Aggregator', period: 'May 2026', stack: ['React.js', 'GNews API', 'Vercel'],
     description: 'A responsive news aggregator pulling live articles from GNews and NewsAPI across multiple categories and sources.',
-    demo: 'https://up-feed.vercel.app', big: true, accent: '#00F0FF',
+    demo: 'https://up-feed.vercel.app', category: 'Web · Live news', metric: 'Multiple sources. One feed.', accent: '#A78BFA',
   },
   {
     title: 'Resume Analyzer', period: 'April 2026', stack: ['Python', 'Scikit-Learn', 'K-Means'],
     description: 'An ML pipeline trained on 78,670 resume entries that sorts resumes into 7 job categories using MiniBatch K-Means clustering over TF-IDF vectors.',
-    demo: 'https://resume-analyzer-with-unsupervised-learning.streamlit.app', big: false, accent: '#F59E0B',
+    demo: 'https://resume-analyzer-with-unsupervised-learning.streamlit.app', category: 'Machine learning · NLP', metric: '78,670 resumes · 7 categories', accent: '#F59E0B',
   },
   {
     title: 'Disease X Command Center', period: 'April 2026', stack: ['Streamlit', 'PostgreSQL', 'Supabase', 'ML'],
     description: 'A real-time, full-stack hospital management dashboard for patient triage. It flags critical cases as data comes in and surfaces actionable insight.',
-    demo: 'https://disease-x-project.streamlit.app', big: false, accent: '#70F8FF',
+    demo: 'https://disease-x-project.streamlit.app', category: 'Data · Healthcare', metric: 'Live triage & critical-case alerts', accent: '#70F8FF',
   },
 ];
 
@@ -586,95 +595,85 @@ function Navbar() {
 }
 
 function Hero() {
-  const [scrollFx, setScrollFx] = useState({ opacity: 1, y: 0 });
   const heroRef = useRef(null);
-  const [cursor, setCursor] = useState({ x: 0, y: 0, visible: false });
-
   useEffect(() => {
-    const onScroll = () => {
-      const p = Math.min(window.scrollY / 700, 1);
-      setScrollFx({ opacity: 1 - p, y: -60 * p });
+    const hero = heroRef.current;
+    if (!hero) return;
+    let visible = true;
+    const syncPlayback = () => {
+      hero.dataset.motionPaused = String(!visible || document.hidden);
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPlayback();
+    });
+    observer.observe(hero);
+    document.addEventListener('visibilitychange', syncPlayback);
+    syncPlayback();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', syncPlayback);
+    };
   }, []);
-
-  const [lettersIn, setLettersIn] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setLettersIn(true), 80); return () => clearTimeout(t); }, []);
-
-  const handleHeroMove = (event) => {
-    const rect = heroRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    setCursor({ x, y, visible: true });
-  };
-
-  const AnimatedText = ({ text, gradient }) => (
-    <span className="inline-block">
-      {text.split('').map((ch, i) => (
-        <span key={i} className={gradient ? 'accent-gradient' : ''} style={{
-          display: 'inline-block', opacity: lettersIn ? 1 : 0,
-          transform: lettersIn ? 'translateY(0)' : 'translateY(40px)',
-          transition: `opacity .5s cubic-bezier(.16,1,.3,1) ${i * 28}ms, transform .5s cubic-bezier(.16,1,.3,1) ${i * 28}ms`,
-        }}>
-          {ch === ' ' ? '\u00A0' : ch}
-        </span>
-      ))}
-    </span>
-  );
-
   return (
-    <div id="hero" ref={heroRef} className="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden" style={{ opacity: scrollFx.opacity, transform: `translateY(${scrollFx.y}px)` }} onMouseMove={handleHeroMove} onMouseLeave={() => setCursor((prev) => ({ ...prev, visible: false }))}>
-      <div className="hero-cursor-lens" style={{ left: cursor.x, top: cursor.y, opacity: cursor.visible ? 1 : 0, transform: `translate(-50%, -50%) scale(${cursor.visible ? 1 : 0.7})` }} />
-      <BlueprintGrid />
-      <div className="container-custom relative w-full" style={{ zIndex: 1 }}>
-        <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-10 items-center">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full mb-8" style={{ background: 'rgba(255,255,255,0.03)', backdropFilter: 'blur(16px)', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <span className="w-2 h-2 rounded-full" style={{ background: 'var(--sapphire)', animation: 'ust-pulse 2s ease-in-out infinite' }} />
-              <span className="text-xs u-ice">Gwalior, Madhya Pradesh · Open to ML/AI roles</span>
+    <section id="hero" ref={heroRef} className="hero-studio" aria-labelledby="hero-title">
+      <div className="hero-mesh" aria-hidden="true" />
+      <div className="hero-particles" aria-hidden="true">
+        {Array.from({ length: 24 }, (_, i) => <i key={i} style={{
+          left: `${(i * 37 + 7) % 100}%`, top: `${(i * 23 + 11) % 100}%`,
+          '--particle-size': `${i % 5 === 0 ? 3 : 2}px`,
+          '--particle-time': `${12 + i % 7 * 2}s`, '--particle-delay': `${-i * 1.7}s`,
+        }} />)}
+      </div>
+      <div className="container-custom hero-studio-inner">
+        <div className="hero-studio-grid">
+          <div className="hero-copy">
+            <div className="hero-availability hero-enter"><span /> Open to AI / ML opportunities</div>
+            <p className="hero-intro hero-enter">UPENDRA SINGH TOMAR <span> / </span> DATA SCIENCE</p>
+            <h1 id="hero-title" className="hero-heading hero-enter">Turning data<br />into <span>possibility.</span></h1>
+            <p className="hero-summary hero-enter">I build AI tools and machine learning applications that turn complex ideas into useful experiences. A Data Science undergraduate, developer, and published researcher.</p>
+            <div className="hero-cta-row hero-enter">
+              <a href="#projects" className="hero-primary">Explore my work <ArrowUpRight size={18} aria-hidden="true" /></a>
+              <a href={RESUME_URL} target="_blank" rel="noreferrer" className="hero-secondary"><FileText size={16} aria-hidden="true" /> View résumé</a>
             </div>
-
-            <h1 className="text-display-xl u-font-display u-white m-0">
-              <span className="block overflow-hidden pb-1"><AnimatedText text="Upendra Singh" /></span>
-              <span className="block overflow-hidden pb-2"><AnimatedText text="Tomar" gradient /></span>
-            </h1>
-
-            <p className="mt-6 text-lg u-steel leading-relaxed max-w-xl" style={{ opacity: lettersIn ? 1 : 0, transform: lettersIn ? 'translateY(0)' : 'translateY(16px)', transition: 'opacity .5s ease .6s, transform .5s ease .6s' }}>
-              Data Science undergraduate building end-to-end ML applications — from real-time patient triage dashboards to unsupervised generative AI systems — with two published research papers.
-            </p>
-
-            <div className="mt-10 flex flex-wrap items-center gap-5" style={{ opacity: lettersIn ? 1 : 0, transform: lettersIn ? 'translateY(0)' : 'translateY(16px)', transition: 'opacity .5s ease .8s, transform .5s ease .8s' }}>
-              <MagneticButton href="#projects" onClick={(e) => { e.preventDefault(); document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }); }}
-                className="px-7 py-3.5 rounded-xl text-sm u-font-display font-bold" style={{ background: 'var(--sapphire)', color: '#00131a' }}>
-                View Projects
-              </MagneticButton>
-              <MagneticButton href={RESUME_URL} target="_blank" className="px-7 py-3.5 rounded-xl text-sm u-font-display font-bold gap-2 glass-panel">
-                <FileText className="w-4 h-4" /> Download Resume
-              </MagneticButton>
-              <div className="flex items-center gap-2 pl-3" style={{ borderLeft: '1px solid rgba(255,255,255,0.1)' }}>
-                {SOCIALS.map((s) => (
-                  <MagneticButton key={s.label} href={s.href} target={s.href.startsWith('http') || s.href.startsWith('mailto') ? '_blank' : undefined}
-                    className="w-11 h-11 rounded-xl glass-panel items-center justify-center u-steel hover:text-white">
-                    <s.icon className="w-4 h-4" />
-                  </MagneticButton>
-                ))}
-              </div>
-            </div>
+            <div className="hero-social-row hero-enter"><span>Find me on</span>{SOCIALS.map(s => <a key={s.label} href={s.href} target={s.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" aria-label={s.label}><s.icon className="w-4 h-4" /><span>{s.label}</span></a>)}</div>
           </div>
-
-          <div className="relative hidden lg:block" style={{ aspectRatio: '1 / 1', width: '100%' }}>
-            <BlueprintCore />
+          <div className="hero-art hero-enter" aria-label="Data, models, and applications connected in an AI development workflow">
+            <div className="hero-art-topline"><span>IDEAS INTO SYSTEMS</span><span>01 — 04</span></div>
+            <div className="hero-orbit-scene" aria-hidden="true">
+              <div className="hero-radar"><div className="hero-radar-sweep" /></div>
+              <svg className="hero-data-trails" viewBox="0 0 440 380" preserveAspectRatio="none" fill="none">
+                <g className="hero-trail-lines">
+                  <path d="M220 190 C150 190 160 75 65 75" />
+                  <path d="M220 190 C290 120 320 200 390 170" />
+                  <path d="M220 190 C130 190 190 300 100 320" />
+                  <path d="M220 190 C300 270 350 300 370 220" />
+                </g>
+                <g className="hero-trail-packets">
+                  <path pathLength="100" d="M220 190 C150 190 160 75 65 75" />
+                  <path pathLength="100" d="M220 190 C290 120 320 200 390 170" />
+                  <path pathLength="100" d="M220 190 C130 190 190 300 100 320" />
+                  <path pathLength="100" d="M220 190 C300 270 350 300 370 220" />
+                </g>
+              </svg>
+              <div className="hero-orbit hero-orbit-one"><i /></div><div className="hero-orbit hero-orbit-two"><i /></div><div className="hero-orbit hero-orbit-three" />
+              <div className="hero-core"><Brain size={50} strokeWidth={1} /><span>AI / ML</span></div>
+              <div className="hero-node hero-node-data"><Database size={17} /><div><strong>Data</strong><span>Find the signal</span></div></div>
+              <div className="hero-node hero-node-model"><GitBranch size={17} /><div><strong>Models</strong><span>Connect the ideas</span></div></div>
+              <div className="hero-node hero-node-app"><Terminal size={17} /><div><strong>Applications</strong><span>Make it useful</span></div></div>
+              <span className="hero-axis hero-axis-x" /><span className="hero-axis hero-axis-y" />
+            </div>
+            <a href="https://ai-ide-upendra.vercel.app/" target="_blank" rel="noreferrer" className="hero-latest"><span className="hero-latest-icon"><Terminal size={19} /></span><span><small>LATEST PROJECT</small><strong>AI IDE <span>— Code with context</span></strong></span><ArrowUpRight size={20} aria-hidden="true" /></a>
           </div>
         </div>
+        <div className="hero-bottom hero-enter">
+          <div className="hero-proof"><strong>04</strong><span>Deployed projects</span></div>
+          <div className="hero-proof"><strong>02</strong><span>Research papers</span></div>
+          <div className="hero-location"><span>BASED IN INDIA</span><strong>Gwalior, Madhya Pradesh</strong></div>
+          <a href="#projects" className="hero-scroll">Scroll to explore <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
-
-      <div className="absolute bottom-8 left-1/2 flex flex-col items-center gap-2 u-steel" style={{ transform: 'translateX(-50%)', zIndex: 1 }}>
-        <span className="text-[10px] u-font-mono tracking-[0.2em] uppercase">Scroll</span>
-        <div className="w-px h-9" style={{ background: 'linear-gradient(to bottom, rgba(136,146,168,.6), transparent)', animation: 'ust-pulse 1.6s ease-in-out infinite' }} />
-      </div>
-    </div>
+    </section>
   );
 }
 
@@ -818,51 +817,47 @@ function Certifications() {
   );
 }
 
+function IDEPreview() {
+  return <div className="ide-preview" aria-label="Illustration of the AI IDE workflow">
+    <div className="ide-preview-bar"><span className="ide-window-dots" aria-hidden="true"><i /><i /><i /></span><span>workspace / main.py</span><span>Workflow</span></div>
+    <div className="ide-preview-code" aria-hidden="true">
+      <span><em>01</em> <b>def</b> build_something_great():</span>
+      <span><em>02</em>     idea = <strong>"Your next project"</strong></span>
+      <span><em>03</em>     code = create(idea)</span>
+      <span><em>04</em>     <b>return</b> improve(code)<i className="ide-caret" /></span>
+    </div>
+    <div className="ide-assistant"><div className="ide-assistant-heading"><Brain size={16} /> AI alongside your code</div>
+      <p>Understand a function. Refactor an idea. Plan your next test.</p>
+      <div className="ide-actions"><span>Explain</span><span>Refactor</span><span>Test</span><span>Document</span></div>
+    </div>
+    <div className="ide-preview-footer"><span>Editor + terminal + AI</span><span>Gemini / Groq</span></div>
+  </div>;
+}
+
 function SpotlightCard({ p, i }) {
   const ref = useRef(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-
   const handleMove = (e) => {
+    if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = ref.current.getBoundingClientRect();
-    const mx = e.clientX - r.left, my = e.clientY - r.top;
-    ref.current.style.setProperty('--mx', `${mx}px`);
-    ref.current.style.setProperty('--my', `${my}px`);
-    const rotateY = ((mx / r.width) - 0.5) * 8;
-    const rotateX = ((my / r.height) - 0.5) * -8;
-    setTilt({ x: rotateX, y: rotateY });
+    ref.current.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    ref.current.style.setProperty("--my", (e.clientY - r.top) + "px");
   };
-  const reset = () => setTilt({ x: 0, y: 0 });
-
-  return (
-    <Reveal delay={i * 100} className={p.big ? 'md:col-span-2 md:row-span-2' : ''}>
-      <a
-        ref={ref}
-        href={p.demo} target="_blank" rel="noreferrer"
-        onMouseMove={handleMove} onMouseLeave={reset}
-        className="spotlight-card surface-card shimmer p-8 flex flex-col justify-between h-full"
-        style={{
-          minHeight: p.big ? 340 : 300,
-          '--sp': `${p.accent}26`,
-          transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-          transition: 'transform .15s ease-out',
-        }}
-      >
-        <div className="relative" style={{ zIndex: 1 }}>
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-xs u-font-mono font-bold tracking-[0.18em] u-steel uppercase">Case Study {String(i + 1).padStart(2, '0')}</p>
-            <span className="w-9 h-9 rounded-full flex items-center justify-center u-steel" style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <ArrowUpRight className="w-4 h-4" />
-            </span>
-          </div>
-          <h3 className="mt-5 text-2xl u-font-display font-bold u-white leading-tight">{p.title}</h3>
-          <p className="mt-3 text-sm u-steel leading-relaxed">{p.description}</p>
+  return <Reveal delay={i * 85} className={p.wide ? "project-featured" : ""}>
+    <article ref={ref} onPointerMove={handleMove} className={"spotlight-card project-card " + (p.wide ? "project-card-featured" : "")} style={{ "--sp": p.accent + "20", "--project-accent": p.accent }}>
+      <div className="project-card-body">
+        <div className="project-eyebrow"><span>{p.category}</span><span className={p.wide ? "project-new" : "project-index"}>{p.wide ? "Latest release" : String(i + 1).padStart(2, "0")}</span></div>
+        <h3>{p.title}</h3><p className="project-description">{p.description}</p>
+        {p.highlights && <ul className="project-highlights">{p.highlights.map(item => <li key={item}><span aria-hidden="true">↗</span>{item}</li>)}</ul>}
+        {p.metric && <p className="project-metric">{p.metric}</p>}
+        <div className="project-stack">{p.stack.map(t => <span key={t}>{t}</span>)}</div>
+        <div className="project-links">
+          <a href={p.demo} target="_blank" rel="noreferrer" className="project-demo" aria-label={"Open " + p.title + " live demo"}>Live Demo <ArrowUpRight size={16} aria-hidden="true" /></a>
+          {p.github && <a href={p.github} target="_blank" rel="noreferrer" className="project-source"><GitHubLogo className="w-4 h-4" /> Source code</a>}
         </div>
-        <div className="relative mt-6 pt-5 flex flex-wrap gap-2" style={{ zIndex: 1, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-          {p.stack.map((t) => <span key={t} className="chip">{t}</span>)}
-        </div>
-      </a>
-    </Reveal>
-  );
+      </div>
+      {p.wide && <IDEPreview />}
+    </article>
+  </Reveal>;
 }
 
 function Projects() {
@@ -873,13 +868,14 @@ function Projects() {
           <div className="max-w-2xl">
             <span className="section-kicker">Selected Work</span>
             <h2 className="section-title">Featured Projects</h2>
+            <p className="section-lead mt-4">From AI-powered workspaces to practical machine learning. Built to be used.</p>
           </div>
           <a href="https://github.com/upendra-sin1100" target="_blank" rel="noreferrer" className="text-sm font-bold u-steel flex items-center gap-1.5">
             More on GitHub <ArrowUpRight className="w-4 h-4" />
           </a>
         </div></Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5" style={{ gridAutoRows: 'minmax(300px,auto)' }}>
+        <div className="projects-grid">
           {PROJECTS.map((p, i) => <SpotlightCard key={p.title} p={p} i={i} />)}
         </div>
       </div>
@@ -1030,4 +1026,3 @@ export default function Portfolio() {
     </div>
   );
 }
-

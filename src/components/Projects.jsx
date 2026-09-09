@@ -4,6 +4,18 @@ import { ArrowUpRight } from 'lucide-react'
 
 const PROJECTS = [
   {
+    title: 'AI IDE',
+    period: 'September 2026',
+    stack: ['React', 'Vite', 'Python', 'FastAPI'],
+    description:
+      'An AI-assisted development environment with streaming chat and file editing, built with a React frontend and a FastAPI backend.',
+    demo: 'https://ai-ide-upendra.vercel.app/',
+    github: 'https://github.com/upendra-sin1100/Ai-IDE',
+    className: 'md:col-span-3',
+    color: 'from-sapphire/20 to-transparent',
+    accentColor: 'rgba(0,240,255,0.15)',
+  },
+  {
     title: 'UpFeed — News Aggregator',
     period: 'May 2026',
     stack: ['React.js', 'GNews API', 'Vercel'],
@@ -40,6 +52,7 @@ const PROJECTS = [
 
 // ─── Spotlight Card ──────────────────────────────────────────────────────────
 function SpotlightCard({ p, i }) {
+  const Card = p.github ? motion.article : motion.a
   const cardRef = useRef(null)
   const [isHovered, setIsHovered] = useState(false)
   const mouseX = useMotionValue(0)
@@ -64,12 +77,10 @@ function SpotlightCard({ p, i }) {
   const rotateY = useTransform(springX, [0, 500], [-4, 4])
 
   return (
-    <motion.a
+    <Card
       ref={cardRef}
       key={p.title}
-      href={p.demo}
-      target="_blank"
-      rel="noreferrer"
+      {...(!p.github && { href: p.demo, target: '_blank', rel: 'noreferrer' })}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -121,6 +132,16 @@ function SpotlightCard({ p, i }) {
           {p.title}
         </h3>
         <p className="mt-4 text-sm font-sans text-steel leading-relaxed">{p.description}</p>
+        {p.github && (
+          <div className="mt-6 flex flex-wrap gap-4">
+            <a href={p.demo} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-sapphire px-5 py-2.5 text-sm font-bold text-void transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              Live Demo <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:border-sapphire hover:text-sapphire focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sapphire">
+              GitHub <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Bottom Stack Chips */}
@@ -138,7 +159,7 @@ function SpotlightCard({ p, i }) {
           </motion.span>
         ))}
       </div>
-    </motion.a>
+    </Card>
   )
 }
 
