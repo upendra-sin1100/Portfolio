@@ -8,7 +8,7 @@ import {
 
 const SITE = 'https://upendra-singh-tomar.vercel.app';
 const cert = (name) => `${SITE}/certificates/${encodeURIComponent(name)}`;
-const RESUME_URL = cert('Upendra_Singh_Tomar_Resume.pdf');
+const RESUME_URL = '/certificates/Upendra_Singh_Tomar_Resume.pdf?v=c623f0eacc90';
 
 const NAV_ITEMS = [
   { label: 'Home', id: 'hero' },
