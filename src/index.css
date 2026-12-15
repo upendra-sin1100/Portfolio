@@ -262,7 +262,8 @@ input:focus-visible {
   margin: 0;
   opacity: 0.5;
 }
-/* Featured work */
+
+/* Featured work */
 .projects-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px; }
 .project-filters { display:flex; flex-wrap:wrap; gap:8px; }
 .project-filter-btn { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; border:1px solid #ffffff14; background:#ffffff04; color:#9da9bb; font-size:12px; font-weight:600; cursor:pointer; transition:all .2s ease; }

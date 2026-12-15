@@ -121,7 +121,7 @@ const TIMELINE = [
 ];
 
 const CERTIFICATIONS = [
-  { title: 'Big Data Computing — Elite + Silver (75%) · NPTEL IIT Kanpur', file: 'NOC26CS189S455600907.pdf' },
+  { title: 'Big Data Computing — Elite + Silver (75%) · NPTEL IIT Kanpur', file: 'NOC26CS189S455600907.pdf', verify: 'https://beta.nptel.ac.in/verify/NOC-79E9-XHJ1-KSTA6' },
   { title: 'AI-ML Virtual Internship', file: 'UPENDRA SINGH TOMAR (AI-ML Virtual Internship).pdf' },
   { title: 'Android Developer Virtual Internship', file: 'UPENDRA SINGH TOMAR (Android Developer Virtual Internship).pdf' },
   { title: 'Data Analytic Virtual Internship', file: 'UPENDRA SINGH TOMAR (Data Analytic Virtual Internship).pdf' },
@@ -1022,6 +1022,17 @@ function Certifications() {
                     >
                       <Download className="w-3.5 h-3.5" /> Download
                     </a>
+                    {c.verify && (
+                      <a
+                        href={c.verify}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs u-amber font-medium px-3 py-1.5 rounded-lg"
+                        style={{ border: '1px solid rgba(245,158,11,0.28)' }}
+                      >
+                        Verify <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </Reveal>
@@ -1054,7 +1065,7 @@ function Certifications() {
               >
                 <Eye className="w-3.5 h-3.5" /> Preview Certificate
               </button>
-              <a href="https://lnkd.in/dcGdXjDQ" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium u-ice px-3.5 py-2 rounded-lg" style={{ border: '1px solid rgba(136,146,168,0.22)' }}>
+              <a href="https://beta.nptel.ac.in/verify/NOC-79E9-XHJ1-KSTA6" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium u-ice px-3.5 py-2 rounded-lg" style={{ border: '1px solid rgba(136,146,168,0.22)' }}>
                 Verify <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
